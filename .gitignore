@@ -1,0 +1,43 @@
+# ───────────── SECRETS — never commit these ─────────────
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# ───────────── Python ─────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# ───────────── Testing / coverage ─────────────
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.mypy_cache/
+.ruff_cache/
+
+# ───────────── Tooling / IDE ─────────────
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# ───────────── Logs / local data ─────────────
+*.log
+logs/
+pgdata/
