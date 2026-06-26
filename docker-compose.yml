@@ -1,0 +1,26 @@
+# Runs PostgreSQL with the pgvector extension for local development.
+# Start it with:  docker compose up -d
+# Stop it with:   docker compose down   (add -v to also wipe the data)
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: rag_postgres
+    environment:
+      POSTGRES_DB: rag_db
+      POSTGRES_USER: raguser
+      POSTGRES_PASSWORD: ragpassword
+    ports:
+      - "5433:5432"          # host 5433 -> container 5432 (matches VECTOR_DB_URL in .env)
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # auto-runs every .sql file in this folder the FIRST time the DB is created:
+      - ./sql:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U raguser -d rag_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  pgdata:

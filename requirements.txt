@@ -1,0 +1,15 @@
+# ===== Web framework =====
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+
+# ===== Config / validation =====
+pydantic-settings==2.7.1
+
+# ===== Database (Postgres + pgvector) =====
+psycopg[binary]==3.2.3
+psycopg-pool==3.2.4
+
+# ===== AI provider SDKs =====
+cohere==5.13.3
+anthropic==0.42.0
+groq==1.5.0
