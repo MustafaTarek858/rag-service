@@ -25,6 +25,7 @@ with **zero code changes**.
 - [Quick test](#quick-test)
 - [Configuration reference](#configuration-reference)
 - [API summary](#api-summary)
+- [Integrate with AI assistance (copy-paste prompt)](#integrate-with-ai-assistance-copy-paste-prompt)
 - [More documentation](#more-documentation)
 
 ---
@@ -223,6 +224,88 @@ Interactive API docs are auto-generated at **http://localhost:3000/docs**.
 | POST   | `/query`  | Yes  | Retrieve most relevant chunks             |
 
 Full request/response details and client code: **[INTEGRATION.md](INTEGRATION.md)**.
+
+---
+
+## Integrate with AI assistance (copy-paste prompt)
+
+Want an AI assistant (ChatGPT, Claude, Gemini, Copilot, etc.) to write the integration
+code for **your** stack? Copy the prompt below, **replace the `<PLACEHOLDERS>`**, and
+paste it into your AI assistant. It contains everything the assistant needs to generate
+a working client.
+
+````text
+You are helping me integrate an EXISTING RAG (Retrieval-Augmented Generation)
+microservice into my application. Do NOT build a RAG system from scratch — it already
+exists and runs as an HTTP service. Your job is to write client code that calls it.
+
+# How the service works
+- It stores text and retrieves the most relevant chunks for a question.
+- It returns CONTEXT only. It does NOT generate answers. My app builds its own LLM
+  prompt using the returned context and calls my own LLM to produce the final answer.
+
+# Connection
+- Base URL: <BASE_URL>            (e.g. http://localhost:3000)
+- Auth: every endpoint except /health requires the header:
+    x-api-key: <SERVICE_API_KEY>
+- Errors return JSON: { "detail": "..." }. Codes: 401 (bad/missing key),
+  422 (invalid body), 500 (server/provider error).
+
+# Endpoints
+1) GET /health   (no auth)
+   Response: { "status": "ok", "strategy": "advanced" }
+
+2) POST /ingest  (auth) — chunk + embed + store text
+   Request body:
+     {
+       "namespace": "string",        // required: the bucket to store under
+       "content": "plain text",      // required: plain text only (extract PDFs yourself)
+       "metadata": { }               // optional: any JSON, stored with each chunk
+     }
+   Response:
+     { "success": true, "namespace": "string", "chunks": 14 }
+   Notes: "chunks" = number of NEW chunks stored. Re-ingesting identical content
+   returns 0 (duplicates are skipped automatically).
+
+3) POST /query   (auth) — retrieve the most relevant chunks
+   Request body:
+     {
+       "namespace": "string",        // required: the bucket to search within
+       "question": "string",         // required: user's question (Arabic or English)
+       "top_k": 5                    // optional: how many chunks to return
+     }
+   Response:
+     {
+       "context": "chunk1 text\n\n---\n\nchunk2 text",
+       "sources": [
+         { "text": "chunk1 text", "score": 0.94, "metadata": { } }
+       ]
+     }
+
+# Namespaces
+A namespace is the smallest unit I want to search within (e.g. one per course,
+per patient, or per project). Queries only search within their namespace.
+
+# What I want you to build
+Write integration code in <MY LANGUAGE / FRAMEWORK — e.g. Node.js + Express,
+Python + FastAPI, Laravel/PHP, .NET, etc.> that:
+1. Provides a reusable client/helper with two methods:
+     ingest(namespace, content, metadata?)  and  query(namespace, question, topK?)
+2. Reads the base URL and API key from environment variables
+   (RAG_BASE_URL and RAG_API_KEY).
+3. Sends the x-api-key header and handles 401 / 422 / 500 errors cleanly.
+4. Includes a usage example that:
+     a. ingests a sample document into a namespace, then
+     b. on a user question, calls /query to get { context, sources }, then
+     c. builds a prompt combining the returned `context` with the user's question
+        and sends it to <MY LLM — e.g. OpenAI / Claude / Gemini> to generate the
+        final answer for the user.
+
+Produce complete, ready-to-run code with the placeholders filled in.
+````
+
+> **Tip:** the more specific you are in `<MY LANGUAGE / FRAMEWORK>` and `<MY LLM>`,
+> the more tailored the generated code will be.
 
 ---
 
